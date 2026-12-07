@@ -165,8 +165,10 @@ class _InventoryBrowserState extends State<InventoryBrowser> {
     builder: (context, _) {
       final rows = _results();
       final weeklyEatCount = widget.store.activeBatches.where((b) {
+        // 누르면 켜지는 "임박만 보기"와 같은 범위(현재 보관 탭, 0~3일)
+        if (_storage != null && b.storageType != _storage) return false;
         final days = b.daysRemaining();
-        return days != null && days >= 0 && days <= 7;
+        return days != null && days >= 0 && days <= 3;
       }).length;
       final categories = {
         ...widget.store.activeBatches.map((b) => b.category),
@@ -201,7 +203,7 @@ class _InventoryBrowserState extends State<InventoryBrowser> {
                                   Expanded(
                                     child: Text.rich(
                                       TextSpan(
-                                        text: '이번 주 먼저 먹을 재료 ',
+                                        text: '3일 안에 먹을 재료 ',
                                         style: const TextStyle(
                                           fontSize: 16,
                                           fontWeight: FontWeight.w800,
