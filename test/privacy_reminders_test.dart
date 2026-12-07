@@ -17,6 +17,23 @@ void main() {
       expect(receiptCandidates(result).map((b) => b.name), ['두부', '우유']);
     },
   );
+  test('mart receipt header hides store phone, registration and owner', () {
+    // 공개 영수증 데이터셋의 머리글 배치를 가상 번호로 재현
+    final result = redactReceipt('''
+이마트에브리데이 가상점
+000-00-00000 가상대표 | (02)000-0000
+서울시 서초구 가상로9길 70
+01 떡붕어싸만코
+8801104306928 2,000 5 10,000
+02 롯데 월드콘 말차 160
+이*현 고객님의 포인트 현황입니다.
+''');
+    for (final s in ['000-00-00000', '가상대표', '(02)000-0000', '가상로', '이*현']) {
+      expect(result, isNot(contains(s)));
+    }
+    expect(result, contains('떡붕어싸만코'));
+    expect(result, contains('롯데 월드콘 말차 160'));
+  });
   test(
     'schedule excludes unknown and empty, labels estimated dates and sample',
     () {

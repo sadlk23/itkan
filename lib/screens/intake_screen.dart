@@ -947,6 +947,14 @@ class _CandidateScreenState extends State<CandidateScreen> {
         storage: drafts.firstOrNull?.storageType ?? await preferredStorage(),
       );
       if (!mounted || initialMode != widget.store.isDemo) return;
+      if (candidates.isEmpty) {
+        setState(() {
+          aiMessage = drafts.isEmpty
+              ? '영수증에서 식재료 품목을 찾지 못했어요. 원문을 확인하거나 빠진 재료 추가로 직접 등록해주세요.'
+              : 'AI가 식재료를 확인하지 못했어요. 기기에서 읽은 기존 후보를 원문과 비교해 수정해주세요.';
+        });
+        return;
+      }
       setState(() {
         drafts
           ..clear()
@@ -958,9 +966,8 @@ class _CandidateScreenState extends State<CandidateScreen> {
           evidence[c.batch.id] = c.evidence;
           if (c.needsQuantityReview) needsReview.add(c.batch.id);
         }
-        aiMessage = candidates.isEmpty
-            ? '영수증에서 식재료 품목을 찾지 못했어요. 원문을 확인하거나 빠진 재료 추가로 직접 등록해주세요.'
-            : 'AI가 식재료 ${candidates.length}개만 추려 정리했어요. 원문과 비교한 뒤 선택해주세요.';
+        aiMessage =
+            'AI가 식재료 ${candidates.length}개만 추려 정리했어요. 원문과 비교한 뒤 선택해주세요.';
       });
     } catch (e) {
       if (mounted) {

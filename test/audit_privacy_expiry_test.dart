@@ -104,6 +104,40 @@ void main() {
     },
   );
 
+  testWidgets('empty receipt AI result keeps local OCR candidates', (
+    tester,
+  ) async {
+    final store = InventoryStore();
+    final ai = AiService(
+      baseUrl: 'https://example.invalid',
+      client: MockClient((_) async => http.Response(
+        '{"candidates":[]}',
+        200,
+        headers: {'content-type': 'application/json; charset=utf-8'},
+      )),
+    );
+    addTearDown(ai.dispose);
+    addTearDown(store.dispose);
+    const text = '달걀 6개 3,000';
+    await tester.pumpWidget(
+      MaterialApp(
+        home: CandidateScreen(
+          store: store,
+          rawText: text,
+          source: 'ocr',
+          aiService: ai,
+          drafts: receiptCandidates(text),
+        ),
+      ),
+    );
+    final original = find.text('달걀 6개');
+    expect(original, findsOneWidget);
+    await tester.tap(find.text('AI로 품목 정리하기'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('기존 후보를 원문과 비교'), findsOneWidget);
+    expect(original, findsOneWidget);
+  });
+
   testWidgets('leaving unsaved intake candidates requires explicit discard', (
     tester,
   ) async {

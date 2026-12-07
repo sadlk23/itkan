@@ -81,7 +81,16 @@ void main() {
       baseUrl: 'https://example.invalid/ai',
       client: MockClient((request) async {
         final prompt = jsonDecode(request.body)['text'] as String;
-        expect(prompt, isNot(contains('010-1234-5678')));
+        for (final privateText in [
+          '(02)000-0000',
+          '（031） 0000 0000',
+          '000-00-00000',
+          '0000000000',
+          '가상대표',
+          '010-0000-0000',
+        ]) {
+          expect(prompt, isNot(contains(privateText)));
+        }
         expect(prompt, contains('[개인정보 가림]'));
         expect(prompt, contains('"category":"가공식품"'));
         expect(prompt, contains('우유/요거트→유제품'));
@@ -103,8 +112,15 @@ void main() {
       }),
     );
     addTearDown(ai.dispose);
-    final result = await IntakeAiService(ai)
-        .parse('전화 010-1234-5678\n두부 1팩', receipt: true);
+    final result = await IntakeAiService(ai).parse('''
+(02)000-0000
+（031） 0000 0000
+000-00-00000
+사업 자 등록 번호 0000000000
+대표 : 가상대표
+전화 010-0000-0000
+두부 1팩
+''', receipt: true);
     expect(result.single.batch.name, '두부');
     expect(result.single.batch.category, '가공식품');
   });
