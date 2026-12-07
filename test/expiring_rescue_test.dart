@@ -55,7 +55,7 @@ void main() {
     expect(status.model, 'gpt-4o-mini');
     expect(status.supportsVision, isTrue);
     expect(status.badgeLabel, contains('실시간 AI 연결됨'));
-    expect(status.badgeLabel, contains('gpt-4o-mini'));
+    expect(status.badgeLabel, isNot(contains('gpt-4o-mini')));
   });
 
   test('AiService.requestStructuredWithImage validates size and MIME and sends imageDataUrl', () async {

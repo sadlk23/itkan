@@ -22,10 +22,9 @@ class AiConnectionStatus {
 
   String get badgeLabel {
     if (!configured) return '오프라인 · 로컬 체험 모드';
-    final modelSuffix = (model != null && model!.isNotEmpty) ? ' · $model' : '';
-    if (!reachable) return 'AI 설정됨 (중계 확인 필요)$modelSuffix';
-    if (upstreamStatus == 'ok') return '실시간 AI 연결됨$modelSuffix';
-    return 'AI 중계 준비됨$modelSuffix';
+    if (!reachable) return 'AI 설정됨 (중계 확인 필요)';
+    if (upstreamStatus == 'ok') return '실시간 AI 연결됨';
+    return 'AI 중계 준비됨';
   }
 }
 
