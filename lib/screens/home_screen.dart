@@ -949,6 +949,7 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   batch.quantity,
                   discard: discard,
                   expectedRevision: batch.revision,
+                  expectedDemo: mode,
                   requestId:
                       'quick_${batch.id}_${batch.revision}_${discard ? 'discard' : 'eat'}',
                 );

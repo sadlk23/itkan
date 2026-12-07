@@ -166,7 +166,7 @@ class _InventoryBrowserState extends State<InventoryBrowser> {
       final rows = _results();
       final weeklyEatCount = widget.store.activeBatches.where((b) {
         // 누르면 켜지는 "임박만 보기"와 같은 범위(현재 보관 탭, 0~3일)
-        if (_storage != null && b.storageType != _storage) return false;
+        if (b.storageType != _storage) return false;
         final days = b.daysRemaining();
         return days != null && days >= 0 && days <= 3;
       }).length;
