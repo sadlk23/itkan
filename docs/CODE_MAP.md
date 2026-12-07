@@ -1,6 +1,6 @@
 # 잇칸 코드 지도 (CODE_MAP)
 
-기준 커밋 `7f25bc3`. `lib/` 아래 모든 Dart 파일의 클래스·변수(필드)·함수와 줄 번호입니다. 링크를 누르면 그 줄로 이동합니다.
+기준 커밋 `15535c6`. `lib/` 아래 모든 Dart 파일의 클래스·변수(필드)·함수와 줄 번호입니다. 링크를 누르면 그 줄로 이동합니다.
 저장소 검색이 안 될 때 파일을 찾는 용도로 만든 목록이며, 스크립트로 소스에서 자동 추출했습니다.
 
 ## 먼저 볼 것
@@ -10,16 +10,16 @@
 | 앱 진입점 | `lib/main.dart` · `main()` → `runApp(const FridgeApp())` |
 | 첫 화면 | `lib/screens/home_screen.dart` · `HomeScreen` (`FridgeApp`의 `FutureBuilder`가 `store.initialize()` 완료 후 표시) |
 | 하단 탭 전환 | `HomeScreenState`의 `tab` 변수, `NavigationBar.onDestinationSelected` → `setState(() => tab = i)` |
-| 상태관리 | `InventoryStore`·`ShoppingStore` (`ChangeNotifier`, 쓰기 후 `notifyListeners()`) + 화면의 `AnimatedBuilder(animation: store)` / 화면 안 값은 `setState` |
+| 상태관리 | `InventoryStore` (`ChangeNotifier`, 쓰기 후 `notifyListeners()`) → 화면의 `AnimatedBuilder(animation: store)` 또는 `store.addListener` / `ShoppingStore`도 `ChangeNotifier`지만 `_ShoppingScreenState`는 작업 뒤 `setState`로 다시 그림 / 화면 안 값은 `setState` |
 | 재고 저장 | `lib/services/inventory_store.dart` · `sqflite`, DB `my_fridge_v1.db` (테이블 inventory, changes, requests, settings, sessions, receipt_approvals) |
 | 장보기·설정 저장 | `lib/services/shopping_store.dart` 등 · `shared_preferences` |
 | AI 호출 | `lib/services/ai_service.dart` · `AiService.requestStructured` / `requestStructuredWithImage` (`http` POST → `tool/local_ai_proxy.mjs` → OpenAI Responses API) |
-| 사진 Vision 입고 | `IntakeScreen`의 `scanVision()` → `IntakeAiService.parseImage` → `CandidateScreen` |
-| 영수증 OCR·가림 | `intake_screen.dart`의 `_readReceipt` (`TextRecognizer`) → `lib/services/receipt_privacy.dart`의 `redactReceipt` → `CandidateScreen.structureReceipt()` |
-| 복합 명령 | `AssistantScreen.submit()` → `AssistantService.planMultiStep` → `executePlan(card)` → `service.prepare` · `service.execute(approved: true)` |
+| 사진 Vision 입고 | `_IntakeScreenState.scanVision()` → `IntakeAiService.parseImage` → `CandidateScreen` 화면 |
+| 영수증 OCR·가림 | `intake_screen.dart`의 최상위 함수 `_readReceipt` (`TextRecognizer`) → `lib/services/receipt_privacy.dart`의 `redactReceipt` → `_CandidateScreenState.structureReceipt()` |
+| 복합 명령 | `_AssistantScreenState.submit()` → `AssistantService.planMultiStep` → `_AssistantScreenState.executePlan(card)` → 재고 단계는 `service.prepare` · `service.execute(prepared, approved: true)` |
 | 레시피 추천 | `HomeScreenState.recommend()` → `AiService.recommend` |
-| 조리 모드·음성 | `RecipeScreen` `_start` · `_readStep` (`flutter_tts`) · `_apply` → `store.applyCookingUsage` |
-| 쇼핑몰 연결 | `ShoppingScreen.chooseMall()` → `searchCoupang()` (`MethodChannel('eatkan/device')`) / `openShoppingPage` (`url_launcher`) |
+| 조리 모드·음성 | `_RecipeScreenState`의 `_start` · `_readStep` (`flutter_tts`) · `_apply` → `store.applyCookingUsage` |
+| 쇼핑몰 연결 | `_ShoppingScreenState.chooseMall()` → `searchCoupang()` (`MethodChannel('eatkan/device')`) / 실패 시 `CoupangSearchOptions` 시트, `openShoppingPage` (`url_launcher`) |
 | Android 네이티브 | [`android/app/src/main/kotlin/com/itkan/my_fridge/MainActivity.kt`](../android/app/src/main/kotlin/com/itkan/my_fridge/MainActivity.kt) · `MethodChannel("eatkan/device")` |
 
 ## 수업 개념 ↔ 잇칸 코드
@@ -81,6 +81,9 @@
 ## 파일별 클래스·변수·함수
 
 ### [`lib/design/app_theme.dart`](../lib/design/app_theme.dart)
+
+- **class [`FridgeTheme`](../lib/design/app_theme.dart#L4)**
+  - 변수: [`fontFamily`](../lib/design/app_theme.dart#L5) · [`ink`](../lib/design/app_theme.dart#L7) (Color) · [`sage`](../lib/design/app_theme.dart#L8) (Color) · [`emeraldDeep`](../lib/design/app_theme.dart#L9) (Color) · [`emeraldMid`](../lib/design/app_theme.dart#L10) (Color) · [`sageSoft`](../lib/design/app_theme.dart#L11) (Color) · [`cream`](../lib/design/app_theme.dart#L12) (Color) · [`ivory`](../lib/design/app_theme.dart#L13) (Color) · [`champagne`](../lib/design/app_theme.dart#L14) (Color) · [`muted`](../lib/design/app_theme.dart#L15) (Color) · [`line`](../lib/design/app_theme.dart#L16) (Color) · [`terracotta`](../lib/design/app_theme.dart#L17) (Color) · [`terracottaSoft`](../lib/design/app_theme.dart#L18) (Color) · [`amber`](../lib/design/app_theme.dart#L19) (Color) · [`amberSoft`](../lib/design/app_theme.dart#L20) (Color) · [`frost`](../lib/design/app_theme.dart#L21) (Color) · [`frostSoft`](../lib/design/app_theme.dart#L22) (Color) · [`surfaceElevated`](../lib/design/app_theme.dart#L23) (Color) · [`shadow`](../lib/design/app_theme.dart#L24) (Color) · [`light`](../lib/design/app_theme.dart#L26) (getter)
 
 
 ### [`lib/design/food_illustration.dart`](../lib/design/food_illustration.dart)
@@ -147,7 +150,10 @@
 ### [`lib/design/ingredient_art_catalog.dart`](../lib/design/ingredient_art_catalog.dart)
 
 - **class [`IngredientArt`](../lib/design/ingredient_art_catalog.dart#L3)**
-  - 변수: [`key`](../lib/design/ingredient_art_catalog.dart#L10) (String) · [`representativeName`](../lib/design/ingredient_art_catalog.dart#L11) (String?) · [`category`](../lib/design/ingredient_art_catalog.dart#L12) (String) · [`isRepresentative`](../lib/design/ingredient_art_catalog.dart#L13) (bool) · [`categories`](../lib/design/ingredient_art_catalog.dart#L17) · [`_art`](../lib/design/ingredient_art_catalog.dart#L31) · [`_aliases`](../lib/design/ingredient_art_catalog.dart#L44) · [`_genericNames`](../lib/design/ingredient_art_catalog.dart#L107)
+  - 변수: [`key`](../lib/design/ingredient_art_catalog.dart#L10) (String) · [`representativeName`](../lib/design/ingredient_art_catalog.dart#L11) (String?) · [`category`](../lib/design/ingredient_art_catalog.dart#L12) (String) · [`isRepresentative`](../lib/design/ingredient_art_catalog.dart#L13) (bool)
+
+- **class [`IngredientArtCatalog`](../lib/design/ingredient_art_catalog.dart#L16)**
+  - 변수: [`categories`](../lib/design/ingredient_art_catalog.dart#L17) · [`_art`](../lib/design/ingredient_art_catalog.dart#L31) · [`_aliases`](../lib/design/ingredient_art_catalog.dart#L44) · [`_genericNames`](../lib/design/ingredient_art_catalog.dart#L107)
   - 메서드: [`normalizeAlias()`](../lib/design/ingredient_art_catalog.dart#L118) · [`_unbranded()`](../lib/design/ingredient_art_catalog.dart#L124) · [`resolve()`](../lib/design/ingredient_art_catalog.dart#L215)
 
 
