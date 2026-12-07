@@ -16,15 +16,20 @@ class AiStatusBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final bool live = status.configured && status.reachable;
     final Color bg = live
-        ? FridgeTheme.sageSoft
+        ? const Color(0xFFECFDF3)
         : status.configured
         ? FridgeTheme.amberSoft
         : FridgeTheme.ivory;
     final Color fg = live
-        ? FridgeTheme.sage
+        ? const Color(0xFF15803D)
         : status.configured
         ? FridgeTheme.amber
         : FridgeTheme.muted;
+    final String label = live
+        ? (status.upstreamStatus == 'ok' ? 'AI 연결됨' : 'AI 준비됨')
+        : status.configured
+        ? 'AI 연결 확인 필요'
+        : '오프라인 체험 모드';
     final IconData icon = live
         ? Icons.cloud_done_outlined
         : status.configured
@@ -54,7 +59,7 @@ class AiStatusBadge extends StatelessWidget {
                   width: 12,
                   height: 12,
                   decoration: const BoxDecoration(
-                    color: Color(0x30215190),
+                    color: Color(0x3016A34A),
                     shape: BoxShape.circle,
                   ),
                   child: const Center(
@@ -63,7 +68,7 @@ class AiStatusBadge extends StatelessWidget {
                       height: 6.5,
                       child: DecoratedBox(
                         decoration: BoxDecoration(
-                          color: Color(0xFF215190),
+                          color: Color(0xFF16A34A),
                           shape: BoxShape.circle,
                         ),
                       ),
@@ -85,7 +90,7 @@ class AiStatusBadge extends StatelessWidget {
           const SizedBox(width: 9),
           Expanded(
             child: Text(
-              status.badgeLabel,
+              label,
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
@@ -93,23 +98,6 @@ class AiStatusBadge extends StatelessWidget {
               ),
             ),
           ),
-          if (status.supportsVision && live)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(999),
-                border: Border.all(color: fg.withValues(alpha: 0.16)),
-              ),
-              child: Text(
-                'Vision',
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w700,
-                  color: fg,
-                ),
-              ),
-            ),
           if (onRefresh != null)
             IconButton(
               tooltip: 'AI 연결 상태 새로고침',
@@ -324,51 +312,27 @@ class ExpiringRescueCard extends StatelessWidget {
             TactilePress(
               enabled: !busy,
               scaleDown: 0.98,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(16),
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: busy
-                        ? const [Color(0xFFE3C8BE), Color(0xFFD5B7AC)]
-                        : const [
-                            Color(0xFFC44D26),
-                            FridgeTheme.terracotta,
-                            Color(0xFF993515),
-                          ],
+              child: SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  key: const Key('expiring-rescue-button'),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: FridgeTheme.terracotta,
+                    disabledBackgroundColor: const Color(0xFFDCC7C0),
+                    foregroundColor: Colors.white,
+                    disabledForegroundColor: Colors.white,
+                    shadowColor: Colors.transparent,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
                   ),
-                  boxShadow: busy
-                      ? null
-                      : const [
-                          BoxShadow(
-                            color: Color(0x28993515),
-                            blurRadius: 12,
-                            offset: Offset(0, 5),
-                          ),
-                        ],
-                ),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: FilledButton.icon(
-                    key: const Key('expiring-rescue-button'),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: Colors.transparent,
-                      disabledBackgroundColor: Colors.transparent,
-                      foregroundColor: Colors.white,
-                      shadowColor: Colors.transparent,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                    ),
-                    onPressed: busy ? null : onRescue,
-                    icon: const Icon(Icons.auto_awesome, size: 18),
-                    label: Text(
-                      aiConfigured
-                          ? '임박 재료 한 끼 구출 · 보관 팁 받기'
-                          : '임박 재료 선택해서 요리 준비하기',
-                    ),
+                  onPressed: busy ? null : onRescue,
+                  icon: const Icon(Icons.auto_awesome, size: 18),
+                  label: Text(
+                    aiConfigured
+                        ? '임박 재료 한 끼 구출 · 보관 팁 받기'
+                        : '임박 재료 선택해서 요리 준비하기',
                   ),
                 ),
               ),

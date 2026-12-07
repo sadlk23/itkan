@@ -128,7 +128,6 @@ class _ShoppingScreenState extends State<ShoppingScreen> {
       padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
       children: [
         Text('필요한 만큼만, 가볍게.', style: Theme.of(context).textTheme.headlineSmall),
-        const InfoBox('집에 있는 재료를 빼고, 더 필요한 것만 모았어요.'),
         const SizedBox(height: 6),
         // 장보기가 비어 있으면 열어도 할 일이 없어 숨김
         if (items.isNotEmpty)
@@ -253,40 +252,21 @@ class _ShoppingScreenState extends State<ShoppingScreen> {
         ),
         if (items.isEmpty)
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 18),
+            padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 20),
             margin: const EdgeInsets.only(top: 6, bottom: 16),
             decoration: BoxDecoration(
-              gradient: const RadialGradient(
-                center: Alignment(0, -0.3),
-                radius: 1.0,
-                colors: [Color(0xFFF5F6F7), Color(0xFFE5E9ED)],
-              ),
-              borderRadius: BorderRadius.circular(24),
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
               border: Border.all(color: FridgeTheme.line),
-              boxShadow: const [
-                BoxShadow(
-                  color: FridgeTheme.shadow,
-                  blurRadius: 10,
-                  offset: Offset(0, 3),
-                ),
-              ],
             ),
             child: Column(
               children: [
                 Container(
-                  width: 54,
-                  height: 54,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
+                  width: 52,
+                  height: 52,
+                  decoration: const BoxDecoration(
+                    color: FridgeTheme.sageSoft,
                     shape: BoxShape.circle,
-                    border: Border.all(color: FridgeTheme.line),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: FridgeTheme.shadow,
-                        blurRadius: 8,
-                        offset: Offset(0, 2),
-                      ),
-                    ],
                   ),
                   child: const Icon(
                     Icons.shopping_basket_outlined,

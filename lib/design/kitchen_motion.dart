@@ -80,9 +80,9 @@ class EmeraldGradientButton extends StatelessWidget {
     final enabled = onPressed != null;
     final borderRadius = BorderRadius.circular(radius);
     final style = FilledButton.styleFrom(
-      backgroundColor: Colors.transparent,
-      disabledBackgroundColor: Colors.transparent,
-      foregroundColor: enabled ? Colors.white : const Color(0xFF6B736E),
+      backgroundColor: FridgeTheme.sage,
+      disabledBackgroundColor: const Color(0xFFDDE1E6),
+      foregroundColor: Colors.white,
       disabledForegroundColor: const Color(0xFF6B736E),
       shadowColor: Colors.transparent,
       elevation: 0,
@@ -108,38 +108,7 @@ class EmeraldGradientButton extends StatelessWidget {
     return TactilePress(
       enabled: enabled,
       scaleDown: 0.98,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: borderRadius,
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: enabled
-                ? const [
-                    FridgeTheme.emeraldDeep,
-                    FridgeTheme.emeraldMid,
-                    Color(0xFF3182F6),
-                  ]
-                : const [Color(0xFFDDDFE2), Color(0xFFD1D4D7)],
-          ),
-          border: Border.all(
-            color: enabled
-                ? const Color(0x2EFFFFFF)
-                : const Color(0x22000000),
-            width: 1,
-          ),
-          boxShadow: enabled
-              ? const [
-                  BoxShadow(
-                    color: Color(0x30122237),
-                    blurRadius: 14,
-                    offset: Offset(0, 6),
-                  ),
-                ]
-              : null,
-        ),
-        child: button,
-      ),
+      child: button,
     );
   }
 }

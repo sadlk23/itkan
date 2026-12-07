@@ -139,6 +139,10 @@ class _InventoryBrowserState extends State<InventoryBrowser> {
     animation: widget.store,
     builder: (context, _) {
       final rows = _results();
+      final weeklyEatCount = widget.store.activeBatches.where((b) {
+        final days = b.daysRemaining();
+        return days != null && days >= 0 && days <= 7;
+      }).length;
       final categories = {
         ...widget.store.activeBatches.map((b) => b.category),
         if (_category.isNotEmpty) _category,
@@ -154,7 +158,35 @@ class _InventoryBrowserState extends State<InventoryBrowser> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      if (!_searching)
+                      if (!_searching) ...[
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: Text.rich(
+                            key: const Key('fridge-weekly-summary'),
+                            TextSpan(
+                              text: '이번 주 먼저 먹을 재료 ',
+                              style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                                color: FridgeTheme.ink,
+                                letterSpacing: -0.2,
+                              ),
+                              children: [
+                                TextSpan(
+                                  text: '$weeklyEatCount개',
+                                  style: TextStyle(
+                                    color: weeklyEatCount > 0
+                                        ? FridgeTheme.terracotta
+                                        : FridgeTheme.sage,
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures(),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
                         Container(
                           padding: const EdgeInsets.all(4),
                           decoration: BoxDecoration(
@@ -253,6 +285,7 @@ class _InventoryBrowserState extends State<InventoryBrowser> {
                             }).toList(),
                           ),
                         ),
+                      ],
                       const SizedBox(height: 8),
                       LayoutBuilder(
                         builder: (context, constraints) {

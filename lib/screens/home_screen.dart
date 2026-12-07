@@ -1236,15 +1236,7 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           ),
         ),
         const SizedBox(height: 10),
-        if (ai.isConfigured)
-          const Padding(
-            padding: EdgeInsets.only(bottom: 8),
-            child: Text(
-              '추천 요청 시 재고·알레르기·선호 조건을 제공 API로 전송합니다.',
-              style: TextStyle(fontSize: 11.5, color: FridgeTheme.muted),
-            ),
-          )
-        else
+        if (!ai.isConfigured)
           const InfoBox('지금은 예시 레시피를 둘러볼 수 있어요. 맞춤 추천은 AI 연결 후 이용할 수 있어요.'),
         if (networkBusy)
           const Padding(
