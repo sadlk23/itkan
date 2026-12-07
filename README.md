@@ -63,6 +63,7 @@ flutter run
 
 ## 프로젝트 구조와 자동 검증
 
+- **[코드 지도 `docs/CODE_MAP.md`](docs/CODE_MAP.md)**: `lib/` 모든 파일의 클래스·함수와 줄 번호 링크, 화면 이동·상태관리·AI 호출 흐름 요약
 - `lib/models/`: 재고(`inventory.dart`), 레시피(`recipe.dart`), 장보기(`shopping.dart`), 대화·실행 계획(`assistant_command.dart`)
 - `lib/services/`: AI 통신·Vision·구출(`ai_service.dart`), 대화·멀티스텝 계획(`assistant_service.dart`), OCR·Vision 입고(`intake_ai_service.dart`), 소비 조언(`insight_ai_service.dart`), SQLite 저장소(`inventory_store.dart`), 장보기(`shopping_store.dart`), 알림(`reminder_service.dart`)
 - `lib/screens/` · `lib/widgets/` · `lib/design/` · `assets/`: 냉장고 문 열림·선반 UI, 입고/후보 확인, AI 요리/조리 코치, 대화형 에이전트, 장보기 화면, 모션·히어로 키트(`kitchen_motion.dart`), `Pretendard` 서체(`assets/fonts/`) 및 11종 스튜디오 식재료 PNG(`assets/images/ingredients/`)
