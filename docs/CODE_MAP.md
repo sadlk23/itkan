@@ -1,6 +1,6 @@
 # 잇칸 코드 지도 (CODE_MAP)
 
-기준 커밋 `0277dff`. `lib/` 아래 모든 Dart 파일의 클래스·변수(필드)·함수와 줄 번호입니다. 링크를 누르면 그 줄로 이동합니다.
+기준 커밋 `7f25bc3`. `lib/` 아래 모든 Dart 파일의 클래스·변수(필드)·함수와 줄 번호입니다. 링크를 누르면 그 줄로 이동합니다.
 저장소 검색이 안 될 때 파일을 찾는 용도로 만든 목록이며, 스크립트로 소스에서 자동 추출했습니다.
 
 ## 먼저 볼 것
@@ -21,6 +21,62 @@
 | 조리 모드·음성 | `RecipeScreen` `_start` · `_readStep` (`flutter_tts`) · `_apply` → `store.applyCookingUsage` |
 | 쇼핑몰 연결 | `ShoppingScreen.chooseMall()` → `searchCoupang()` (`MethodChannel('eatkan/device')`) / `openShoppingPage` (`url_launcher`) |
 | Android 네이티브 | [`android/app/src/main/kotlin/com/itkan/my_fridge/MainActivity.kt`](../android/app/src/main/kotlin/com/itkan/my_fridge/MainActivity.kt) · `MethodChannel("eatkan/device")` |
+
+## 수업 개념 ↔ 잇칸 코드
+
+수업 실습(lab01·lab02·lab03·app04·app05)에서 다룬 개념이 잇칸의 어디에 쓰였는지 정리한 표입니다. 파일 링크를 누르면 그 줄로 이동합니다. 실습 열: 01 프로필 카드, 02 주문 할인, 03 캠퍼스 대시보드, 04 할 일 관리, 05 AI 명언.
+
+| 개념 | 실습 | 잇칸 파일·이름·줄 | 한 줄 설명 |
+|---|---|---|---|
+| `main()`과 `runApp()` | 01 `lib/main.dart:3–4` | [`lib/main.dart:9–11`](../lib/main.dart#L9-L11) · `main()` | Flutter 바인딩을 초기화하고 `FridgeApp`을 루트 위젯으로 실행한다. |
+| `MaterialApp`, `home`, 테마 | 01 `lib/main.dart:12–20` | [`lib/main.dart:34–39`](../lib/main.dart#L34-L39), `:51` · `_FridgeAppState.build()` | 앱 전역 테마에 `FridgeTheme.light`를 적용하고 홈에 초기화 대기 위젯을 둔다. |
+| `StatelessWidget`, `build()` | 01 `lib/main.dart:25–31` | [`lib/widgets/common.dart:75–80`](../lib/widgets/common.dart#L75-L80) · `InfoBox.build()` | 별도 `State` 없이 전달받은 안내 문구를 렌더링한다. |
+| `Scaffold`, `AppBar`, `Text`, `Icon` | 01 `lib/main.dart:32–39`, `:132–134` | [`lib/screens/home_screen.dart:738–745`](../lib/screens/home_screen.dart#L738-L745), `:786–793` · `HomeScreenState.build()` | 본문과 상단 바를 구성하고 탭 제목과 재료 등록 아이콘을 표시한다. |
+| `Row`·`Column`·`Expanded` | 01 `lib/main.dart:44`, `:147–151`, 03 `lib/main.dart:85–102` | [`lib/screens/shopping_screen.dart:321–327`](../lib/screens/shopping_screen.dart#L321-L327) · `_ShoppingScreenState.build()` | `Column` 속 `Row`에서 `Expanded`가 구매 체크 타일에 남는 가로 공간을 준다. |
+| `Padding`·`SizedBox`·`Card` | 01 `lib/main.dart:55–61`, 03 `lib/main.dart:80–97` | [`lib/screens/shopping_screen.dart:235`](../lib/screens/shopping_screen.dart#L235), `:318–321` · `_ShoppingScreenState.build()` | 간격, 카드 경계, 카드 안쪽 여백을 각각 구성한다. |
+| `Image.asset` | 01 `lib/main.dart:46–52`, 03 `lib/main.dart:166–170` | [`lib/design/food_illustration.dart:112`](../lib/design/food_illustration.dart#L112), `:125–137` · `FoodIllustration.build()` | 대표 재료에 대응하는 앱 번들 그림을 표시하고 로딩 실패 시 벡터 그림으로 대체한다. |
+| `ClipRRect`, `BoxFit.cover` | 01 `lib/main.dart:46–52`, 03 `lib/main.dart:155–170` | [`lib/design/recipe_ingredient_banner.dart:36–38`](../lib/design/recipe_ingredient_banner.dart#L36-L38) · `RecipeIngredientBanner.build()`, [`lib/design/food_illustration.dart:218`](../lib/design/food_illustration.dart#L218), `:227–234` · `_LocalPhotoState.build()` | 둥근 경계로 배경을 자르고, 로컬 사진은 비율을 유지하며 표시 영역을 채운다. |
+| 버튼 이벤트와 `SnackBar` | 01 `lib/main.dart:96–105` | [`lib/screens/intake_screen.dart:310–313`](../lib/screens/intake_screen.dart#L310-L313) · `_IntakeScreenState.manual()`, [`lib/widgets/common.dart:45–47`](../lib/widgets/common.dart#L45-L47) · `inform()` | 수동 입고 저장 성공 시 `inform()`이 메시지를 잠시 표시한다. |
+| 변수·타입·`final`·문자열 보간 | 02 `step01` | [`lib/models/inventory.dart:73–76`](../lib/models/inventory.dart#L73-L76), `:102–104` · `InventoryBatch.quantity`, `InventoryBatch.unit`, `InventoryBatch.quantityLabel` | `double` 수량과 `String` 단위를 저장하고 표시 문자열에 값을 삽입한다. |
+| `const` | 02 `step01`, `step06` | [`lib/models/inventory.dart:239–245`](../lib/models/inventory.dart#L239-L245) · `const InventoryChange(...)`; [`lib/main.dart:11`](../lib/main.dart#L11) · `const FridgeApp()` | 상수 생성자를 선언하고, 상수 인수로 상수 위젯을 생성할 수 있다. |
+| 조건 분기 `if`·`else if`·`switch` | 02 `step02a`, `lib/main.dart:143–145` | [`lib/screens/batch_form.dart:553–562`](../lib/screens/batch_form.dart#L553-L562) · `_BatchFormState.save()`, [`lib/screens/batch_form.dart:632–636`](../lib/screens/batch_form.dart#L632-L636) · `storageLabel()` | 저장 전 조건별로 중단할 수 있고 `switch`로 보관 종류마다 표시명을 고른다. |
+| `for` / `for-in` | 02 `step02b` | [`lib/screens/home_screen.dart:2005–2010`](../lib/screens/home_screen.dart#L2005-L2010) · `HomeScreenState.recommend()`의 `result` | 새 추천 목록을 순회하며 레시피별 조건과 대화 맥락을 기록한다. |
+| `List<T>`와 `Map<K, V>` | 02 `step03a`·`step03b`, 05 `lecture-map:8` | [`lib/models/shopping.dart:60–65`](../lib/models/shopping.dart#L60-L65) · `MealPlan.recipes`, `MealPlan.toJson()` | 레시피 목록은 순서가 있는 `List<Recipe>`, 직렬화 결과는 문자열 키의 `Map<String, dynamic>`이다. |
+| 함수, 반환값, `=>` | 02 `step04`·`step07` | [`lib/models/inventory.dart:373–385`](../lib/models/inventory.dart#L373-L385) · `convertQuantity()`, [`lib/services/inventory_store.dart:90`](../lib/services/inventory_store.dart#L90) · `InventoryStore.initialize()` | 환산 함수는 수량을 반환하고 `=>` 함수는 한 식의 값을 반환한다. |
+| 이름 있는 인수·`required`·기본값 | 02 `step05` | [`lib/models/inventory.dart:49–59`](../lib/models/inventory.dart#L49-L59) · `InventoryBatch()` | `id`, `name`, `quantity`, `unit`은 필수이고 `storageType` 기본값은 `StorageType.fridge`다. |
+| 클래스·객체·생성자·`this` | 02 `step06`, 03 `lib/main.dart:4–25`, 04 `lib/main.dart:7` | [`lib/models/inventory.dart:48–75`](../lib/models/inventory.dart#L48-L75) · `InventoryBatch()` | 한 재고 배치의 관련 값을 객체로 묶고 `this.name` 같은 매개변수로 필드를 초기화한다. |
+| 계산 getter | 02 `step06` | [`lib/models/inventory.dart:94–104`](../lib/models/inventory.dart#L94-L104) · `InventoryBatch.active`, `InventoryBatch.quantityLabel` | 보유 상태나 수량 표시 문자열을 계산하고 괄호 없이 속성처럼 읽는다. |
+| 함수 전달·익명 콜백 | 02 `step07`·`step07a`, `lib/main.dart:276–288` | [`lib/screens/assistant_screen.dart:1774–1776`](../lib/screens/assistant_screen.dart#L1774-L1776) · `AssistantScreen`의 명령 보내기 버튼 `onPressed`; [`lib/screens/home_screen.dart:848–855`](../lib/screens/home_screen.dart#L848-L855) · `HomeScreen`의 `NavigationBar.onDestinationSelected` | 이름 있는 `submit`을 전달하거나 이벤트 인수 `i`를 받는 익명 함수를 전달한다. |
+| `SafeArea`, `SingleChildScrollView` | 03 `lib/main.dart:51–56`, 05 `lib/main.dart:128–129` | [`lib/screens/home_screen.dart:798–803`](../lib/screens/home_screen.dart#L798-L803), `:1260` · `HomeScreenState.build()` / `aiPage()` | 시스템 영역을 피하고 AI 요리 본문을 세로 스크롤할 수 있게 한다. |
+| `Stack`, `Positioned`, 그라데이션 | 03 `lib/main.dart:152–190`, CP1 헤더 | [`lib/design/recipe_ingredient_banner.dart:32–54`](../lib/design/recipe_ingredient_banner.dart#L32-L54) · `RecipeIngredientBanner.build()` | `Positioned.fill`로 그라데이션 배경을 채우고 재료 그림 행을 그 위에 배치한다. |
+| `Wrap`과 칩 위젯 | 01 `lib/main.dart:78–87`, 03 `lib/main.dart:239–242` | [`lib/widgets/inventory_browser.dart:566–583`](../lib/widgets/inventory_browser.dart#L566-L583) · `_InventoryBrowserState.build()` | 위치 필터 `ChoiceChip`들을 가로로 배치하며 공간이 모자라면 다음 줄로 넘긴다. |
+| 데이터에서 반복 UI 만들기 (`map`·`...`) | 03 `lib/main.dart:64–75` | [`lib/screens/shopping_screen.dart:125–129`](../lib/screens/shopping_screen.dart#L125-L129), `:302–318` · `_ShoppingScreenState.build()` | `items.map(...)`으로 항목별 `Card`를 만들고 `ListView.children`에 펼친다. |
+| `StatefulWidget`, `State`, `setState()` | 02 `lib/main.dart:95–110`, `:139–146`; 04 README 91행 | [`lib/screens/home_screen.dart:39–47`](../lib/screens/home_screen.dart#L39-L47), `:244`, `:848–855` · `HomeScreen`, `HomeScreenState.tab` | 가변 탭 인덱스를 `State`에 보관하고 `setState()`로 탭 변경을 화면에 반영한다. |
+| `initState()` / `dispose()` | 04 `lib/main.dart:250–262` | [`lib/screens/assistant_screen.dart:131–145`](../lib/screens/assistant_screen.dart#L131-L145), `:155–166` · `_AssistantScreenState.initState()` / `dispose()` | 진입 시 입력과 리스너를 준비하고 종료 시 리스너와 컨트롤러를 해제한다. |
+| `TextField`, `TextEditingController` | 04 `lib/main.dart:69–77`, `:246–261` | [`lib/screens/assistant_screen.dart:91`](../lib/screens/assistant_screen.dart#L91), `:366`, `:1745–1746` · `_AssistantScreenState.input` | 명령 입력창의 텍스트를 컨트롤러에서 읽는다. |
+| `Form`, `TextFormField`, `validator` | 04 README 93–94행, CP2 `checkpoint_2_add_form.dart:74–90` | [`lib/screens/batch_form.dart:36`](../lib/screens/batch_form.dart#L36), `:235–249`, `:553–559` · `_BatchFormState.form`, `_BatchFormState.save()`, `BatchForm`의 재료 이름 입력칸 `validator` | `validate()`가 필드별 콜백을 호출하며 재료 이름이 비어 있으면 저장 흐름을 멈춘다. |
+| 체크박스와 불리언 상태 | 04 `lib/main.dart:199–207` | [`lib/screens/shopping_screen.dart:327–330`](../lib/screens/shopping_screen.dart#L327-L330), `:347–354` · `ShoppingScreen`의 `CheckboxListTile.onChanged`; [`lib/services/shopping_store.dart:518`](../lib/services/shopping_store.dart#L518) · `ShoppingStore.setPurchased()` | `item.purchased`로 체크를 표시하며 변경된 값을 저장소에 전달한다. |
+| `ListView.builder` | 04 `lib/main.dart:188–194`, CP1 `checkpoint_1_state_list.dart:67–82` | **없음.** [`lib/screens/shopping_screen.dart:127`](../lib/screens/shopping_screen.dart#L127), `:302` · `_ShoppingScreenState.build()` | `lib/` 전체에서 호출이 확인되지 않았고 장보기 목록은 `ListView(children: ...)`에 `items.map(...)`을 펼친다. |
+| `AlertDialog`와 `bool` 반환 | 04 `lib/main.dart:133–158`, CP3 삭제 확인 | [`lib/screens/batch_form.dart:78–102`](../lib/screens/batch_form.dart#L78-L102) · `_BatchFormState.requestLeave()`의 `discard` | ‘버리고 나가기’가 `true`를 반환하면 폼 종료를 진행한다. |
+| `Navigator.push<T>()` / `Navigator.pop(context, result)` | 04 `lib/main.dart:168–177`, `:265–267` | [`lib/screens/intake_screen.dart:290–310`](../lib/screens/intake_screen.dart#L290-L310) · `_IntakeScreenState.manual()`의 `draft`; [`lib/screens/batch_form.dart:625–626`](../lib/screens/batch_form.dart#L625-L626) · `_BatchFormState.save()` | 폼이 `InventoryBatch`를 반환하면 호출자가 그 결과를 받아 재고에 저장한다. |
+| `Future<T>`·`async`·`await` | 05 `lecture-map:7`, `lib/main.dart:94–103` | [`lib/services/ai_service.dart:177–180`](../lib/services/ai_service.dart#L177-L180), `:215–233` · `AiService.requestStructured()` | HTTP 응답을 비동기로 기다린 뒤 검증한 `Map<String, dynamic>`을 돌려준다. |
+| HTTP/REST, GET·POST, `import ... as` | 05 `lecture-map:6–8`, `:14`, `:31` | [`lib/services/ai_service.dart:4`](../lib/services/ai_service.dart#L4), `:107–137`, `:215–225` · `http`, `AiService.checkConnectionStatus()` / `requestStructured()` | `http` 별칭의 클라이언트로 `GET /health`를 호출하고 JSON 요청을 POST한다. |
+| JSON 인코딩·디코딩·타입 확인 | 05 `lecture-map:8`, `:14`, `lib/ai_service.dart:69–80` | [`lib/services/ai_service.dart:211`](../lib/services/ai_service.dart#L211), `:229–233` · `AiService.requestStructured()` | 요청 `Map`을 JSON/UTF-8로 보내고 응답 바이트를 디코딩해 결과가 `Map`인지 검사한다. |
+| 상태 코드와 예외 | 05 `lib/api_error.dart:20`, CP4 `main_cp04_quote_screen.dart:104–111` | [`lib/services/ai_service.dart:225–227`](../lib/services/ai_service.dart#L225-L227) · `AiService.requestStructured()` | 2xx 범위 밖의 응답은 상태 코드에 따른 `StateError`로 처리한다. |
+| 프롬프트와 현재 상태 | 05 `lecture-map:10`, `lib/main.dart:69` | [`lib/services/ai_service.dart:505`](../lib/services/ai_service.dart#L505), `:515–535` · `AiService.recommend()`의 `prompt` | 현재 재고와 선호 조건 등을 프롬프트에 포함한 뒤 요청한다. |
+| Responses의 `output` 순회 | 05 `lecture-map:9`, `:38` | [`lib/services/ai_service.dart:660`](../lib/services/ai_service.dart#L660), `:683–698` · `AiService._extractPayload()`; [`tool/local_ai_proxy.mjs:171–174`](../tool/local_ai_proxy.mjs#L171-L174) · 프록시 응답 처리 | 직접 `response` 모드에서는 Flutter가 `message`/`output_text`를 순회하고, 프록시 모드에서는 Node가 상류 텍스트를 추출한다. |
+| `mounted` 검사 | 05 `lib/main.dart:75–86`, `:103–116` | [`lib/screens/assistant_screen.dart:359–365`](../lib/screens/assistant_screen.dart#L359-L365), `:470–486` · `_AssistantScreenState.submit()` | `await` 뒤나 예외 처리 중 아직 살아 있는 화면에서만 상태를 조작한다. |
+| 로딩·오류·버튼 비활성화, `try/catch/finally` | 05 `lecture-map:11–12`, `lib/main.dart:58–90`, `:144–159` | [`lib/screens/assistant_screen.dart:370–378`](../lib/screens/assistant_screen.dart#L370-L378), `:470–486`, `:1479–1529`, `:1774–1776` · `_AssistantScreenState.submit()` / `build()`의 `busy`, `error` | 요청 중 진행 표시와 버튼 잠금을 적용하고, 실패 시 메시지를 설정한 뒤 `finally`에서 잠금을 푼다. |
+| 직접 호출·중계와 API 키 위치 | 05 `lecture-map:13`, README 53–62행 | [`lib/services/ai_service.dart:59–76`](../lib/services/ai_service.dart#L59-L76), `:215–223` · `AiService._apiKey`, `AiService._proxyToken`; [`tool/local_ai_proxy.mjs:127–130`](../tool/local_ai_proxy.mjs#L127-L130), `:157–159` · `config.AI_API_KEY` | 로컬 중계 경로의 OpenAI 인증은 Node에서 맡으며 Flutter의 프록시용 헤더는 `x-itkan-client`다. |
+| GraphQL·SOAP | 05 `lecture-map:15`, `:27–34`의 비교 설명 | **없음.** [`lib/services/ai_service.dart:130–137`](../lib/services/ai_service.dart#L130-L137), `:211–233` · `AiService` | 잇칸 AI 통신은 HTTP GET과 JSON POST로 구현한다. |
+
+**실습 자료에서는 확인되지 않았지만 잇칸에 있는 개념**
+
+| 개념 | 실습 | 잇칸 파일·이름·줄 | 한 줄 설명 |
+|---|---|---|---|
+| `FutureBuilder` | 실습 등장 미확인 | [`lib/main.dart:24–26`](../lib/main.dart#L24-L26), `:51–83` · `_FridgeAppState.ready` / `build()` | 저장소 준비 중에는 진행 표시, 실패하면 재시도, 성공하면 `HomeScreen`을 표시한다. |
+| `shared_preferences` | 실습 등장 미확인 | [`lib/services/shopping_store.dart:120–124`](../lib/services/shopping_store.dart#L120-L124), `:214–230` · `ShoppingStore._reloadNow()` / `_encoded()` / `_save()` | 장보기 상태를 JSON 문자열로 저장하고 키로 다시 읽는다. |
+| `ChangeNotifier`와 `AnimatedBuilder` | 실습 등장 미확인 | [`lib/services/inventory_store.dart:18`](../lib/services/inventory_store.dart#L18), `:202` · `InventoryStore`; [`lib/screens/home_screen.dart:535–536`](../lib/screens/home_screen.dart#L535-L536) · `HomeScreenState.build()` | 저장소의 알림을 구독해서 홈 UI를 다시 그린다. |
 
 ## 파일별 클래스·변수·함수
 
