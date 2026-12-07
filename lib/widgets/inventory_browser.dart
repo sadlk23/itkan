@@ -102,14 +102,39 @@ class _InventoryBrowserState extends State<InventoryBrowser> {
       (_order != _Order.expiry ? 1 : 0);
   bool get _searching => _search.text.trim().isNotEmpty;
 
+  static const _chosung = [
+    'ㄱ', 'ㄲ', 'ㄴ', 'ㄷ', 'ㄸ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅃ', 'ㅅ',
+    'ㅆ', 'ㅇ', 'ㅈ', 'ㅉ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ',
+  ];
+
+  static String _toChosung(String text) {
+    final buf = StringBuffer();
+    for (final rune in text.runes) {
+      if (rune >= 0xAC00 && rune <= 0xD7A3) {
+        buf.write(_chosung[(rune - 0xAC00) ~/ 588]);
+      } else {
+        buf.writeCharCode(rune);
+      }
+    }
+    return buf.toString();
+  }
+
+  static bool _matchesQuery(String text, String query) {
+    final lower = text.toLowerCase();
+    if (lower.contains(query)) return true;
+    final compactQuery = query.replaceAll(' ', '');
+    if (compactQuery.isEmpty) return true;
+    return _toChosung(lower.replaceAll(' ', '')).contains(compactQuery);
+  }
+
   List<InventoryBatch> _results() {
     final query = _search.text.trim().toLowerCase();
     final location = _searching ? _searchStorage : _storage;
     final rows = widget.store.activeBatches.where((b) {
       if (location != null && b.storageType != location) return false;
       if (query.isNotEmpty &&
-          !b.name.toLowerCase().contains(query) &&
-          !b.category.toLowerCase().contains(query)) {
+          !_matchesQuery(b.name, query) &&
+          !_matchesQuery(b.category, query)) {
         return false;
       }
       if (_category.isNotEmpty && b.category != _category) return false;
@@ -160,30 +185,75 @@ class _InventoryBrowserState extends State<InventoryBrowser> {
                     children: [
                       if (!_searching) ...[
                         Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
-                          child: Text.rich(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: InkWell(
                             key: const Key('fridge-weekly-summary'),
-                            TextSpan(
-                              text: '이번 주 먼저 먹을 재료 ',
-                              style: const TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w700,
-                                color: FridgeTheme.ink,
-                                letterSpacing: -0.2,
-                              ),
-                              children: [
-                                TextSpan(
-                                  text: '$weeklyEatCount개',
-                                  style: TextStyle(
-                                    color: weeklyEatCount > 0
-                                        ? FridgeTheme.terracotta
-                                        : FridgeTheme.sage,
-                                    fontFeatures: const [
-                                      FontFeature.tabularFigures(),
-                                    ],
+                            borderRadius: BorderRadius.circular(12),
+                            onTap: () => setState(() {
+                              _expiry = _expiry == _ExpiryFilter.soon
+                                  ? _ExpiryFilter.all
+                                  : _ExpiryFilter.soon;
+                            }),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 4),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Text.rich(
+                                      TextSpan(
+                                        text: '이번 주 먼저 먹을 재료 ',
+                                        style: const TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w800,
+                                          color: FridgeTheme.ink,
+                                          letterSpacing: -0.3,
+                                        ),
+                                        children: [
+                                          TextSpan(
+                                            text: '$weeklyEatCount개',
+                                            style: TextStyle(
+                                              color: weeklyEatCount > 0
+                                                  ? FridgeTheme.terracotta
+                                                  : FridgeTheme.sage,
+                                              fontFeatures: const [
+                                                FontFeature.tabularFigures(),
+                                              ],
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
                                   ),
-                                ),
-                              ],
+                                  if (weeklyEatCount > 0 ||
+                                      _expiry == _ExpiryFilter.soon)
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 4,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: _expiry == _ExpiryFilter.soon
+                                            ? FridgeTheme.ink
+                                            : Colors.white,
+                                        borderRadius: BorderRadius.circular(
+                                          999,
+                                        ),
+                                      ),
+                                      child: Text(
+                                        _expiry == _ExpiryFilter.soon
+                                            ? '임박만 보기 ✕'
+                                            : '임박만 보기',
+                                        style: TextStyle(
+                                          fontSize: 11.5,
+                                          fontWeight: FontWeight.w700,
+                                          color: _expiry == _ExpiryFilter.soon
+                                              ? Colors.white
+                                              : FridgeTheme.muted,
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
                             ),
                           ),
                         ),

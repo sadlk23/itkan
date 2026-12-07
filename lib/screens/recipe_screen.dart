@@ -39,7 +39,12 @@ class _RecipeScreenState extends State<RecipeScreen> {
   bool _speaking = false;
   bool _startingTts = false;
   Recipe? _sessionRecipe;
+  int? _displayServings;
   Recipe get recipe => _sessionRecipe ?? widget.recipe;
+  int get _currentServings =>
+      _displayServings ?? (recipe.servings > 0 ? recipe.servings : 1);
+  double get _servingScale =>
+      _currentServings / (recipe.servings > 0 ? recipe.servings : 1);
 
   void _onStoreChanged() {
     if (mounted) setState(() {});
@@ -693,15 +698,7 @@ class _RecipeScreenState extends State<RecipeScreen> {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: FridgeTheme.line),
-        boxShadow: const [
-          BoxShadow(
-            color: FridgeTheme.shadow,
-            blurRadius: 10,
-            offset: Offset(0, 4),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(20),
       ),
       child: RecipeIngredientBanner(
         names: recipe.ingredients.map((i) => i.name).toList(),
@@ -718,7 +715,7 @@ class _RecipeScreenState extends State<RecipeScreen> {
               : FridgeTheme.sageSoft,
           label: Text(recipe.isDemo ? '샘플 레시피' : 'AI 생성 레시피'),
         ),
-        Chip(label: Text('${recipe.minutes}분 · ${recipe.servings}인분')),
+        Chip(label: Text('${recipe.minutes}분 · $_currentServings인분')),
       ],
     ),
     const SizedBox(height: 10),
@@ -730,7 +727,6 @@ class _RecipeScreenState extends State<RecipeScreen> {
         decoration: BoxDecoration(
           color: FridgeTheme.terracottaSoft,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(0xFFEBC6B4)),
         ),
         child: const Text(
           '알레르기가 있다면 제품별 원재료를 확인해주세요. 레시피만으로 안전을 보장할 수 없어요.',
@@ -743,14 +739,61 @@ class _RecipeScreenState extends State<RecipeScreen> {
         ),
       ),
     const SizedBox(height: 20),
-    Text('필요한 재료', style: Theme.of(context).textTheme.titleLarge),
+    Row(
+      children: [
+        Expanded(
+          child: Text('필요한 재료', style: Theme.of(context).textTheme.titleLarge),
+        ),
+        Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(999),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconButton(
+                key: const Key('recipe-servings-minus'),
+                tooltip: '인분 줄이기',
+                visualDensity: VisualDensity.compact,
+                onPressed: _currentServings <= 1
+                    ? null
+                    : () => setState(
+                        () => _displayServings = _currentServings - 1,
+                      ),
+                icon: const Icon(Icons.remove_rounded, size: 16),
+              ),
+              Text(
+                '$_currentServings인분',
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: FridgeTheme.ink,
+                  fontFeatures: [FontFeature.tabularFigures()],
+                ),
+              ),
+              IconButton(
+                key: const Key('recipe-servings-plus'),
+                tooltip: '인분 늘리기',
+                visualDensity: VisualDensity.compact,
+                onPressed: _currentServings >= 10
+                    ? null
+                    : () => setState(
+                        () => _displayServings = _currentServings + 1,
+                      ),
+                icon: const Icon(Icons.add_rounded, size: 16),
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
     const SizedBox(height: 10),
     Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: FridgeTheme.line),
       ),
       child: Column(
         children: [
@@ -790,10 +833,11 @@ class _RecipeScreenState extends State<RecipeScreen> {
                             Text(
                               recipe.ingredients[idx].quantity == null
                                   ? '수량 미상'
-                                  : '${formatQuantity(recipe.ingredients[idx].quantity!)} ${recipe.ingredients[idx].unit}',
+                                  : '${formatQuantity(recipe.ingredients[idx].quantity! * _servingScale)} ${recipe.ingredients[idx].unit}',
                               style: const TextStyle(
                                 fontWeight: FontWeight.w700,
                                 color: FridgeTheme.ink,
+                                fontFeatures: [FontFeature.tabularFigures()],
                               ),
                             ),
                           ],

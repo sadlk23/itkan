@@ -137,11 +137,6 @@ class FreshnessPill extends StatelessWidget {
         : fresh
         ? FridgeTheme.sageSoft
         : FridgeTheme.ivory;
-    final border = urgent
-        ? const Color(0xFFEBC6B4)
-        : fresh
-        ? const Color(0xFFCED6E1)
-        : FridgeTheme.line;
     final fg = urgent
         ? FridgeTheme.terracotta
         : fresh
@@ -161,7 +156,6 @@ class FreshnessPill extends StatelessWidget {
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: border, width: 0.8),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -217,57 +211,26 @@ class AtelierHeroCard extends StatelessWidget {
         ? Padding(padding: padding!, child: child)
         : child;
 
-    final card = DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: borderRadius,
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x28112135),
-            blurRadius: 18,
-            offset: Offset(0, 8),
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: borderRadius,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: borderRadius,
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                FridgeTheme.emeraldDeep,
-                FridgeTheme.emeraldMid,
-                Color(0xFF3182F6),
-              ],
-              stops: [0.0, 0.55, 1.0],
-            ),
-            border: Border.all(color: const Color(0x29FFFFFF), width: 1),
-          ),
-          child: Stack(
-            children: [
-              const Positioned.fill(
-                child: IgnorePointer(
-                  child: CustomPaint(painter: _AtelierGlowPainter()),
-                ),
-              ),
-              Material(
-                type: MaterialType.transparency,
-                borderRadius: borderRadius,
-                clipBehavior: Clip.antiAlias,
-                child: onTap != null
-                    ? InkWell(
-                        onTap: enabled ? onTap : null,
-                        borderRadius: borderRadius,
-                        splashColor: const Color(0x22FFFFFF),
-                        highlightColor: const Color(0x14FFFFFF),
-                        child: content,
-                      )
-                    : content,
-              ),
-            ],
-          ),
+    final card = ClipRRect(
+      borderRadius: borderRadius,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: FridgeTheme.sage,
+          borderRadius: borderRadius,
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          borderRadius: borderRadius,
+          clipBehavior: Clip.antiAlias,
+          child: onTap != null
+              ? InkWell(
+                  onTap: enabled ? onTap : null,
+                  borderRadius: borderRadius,
+                  splashColor: const Color(0x22FFFFFF),
+                  highlightColor: const Color(0x14FFFFFF),
+                  child: content,
+                )
+              : content,
         ),
       ),
     );
@@ -275,39 +238,6 @@ class AtelierHeroCard extends StatelessWidget {
     if (onTap == null) return card;
     return TactilePress(enabled: enabled, scaleDown: 0.985, child: card);
   }
-}
-
-class _AtelierGlowPainter extends CustomPainter {
-  const _AtelierGlowPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final topRightGlow = Rect.fromCircle(
-      center: Offset(size.width * 0.88, size.height * 0.14),
-      radius: size.width * 0.58,
-    );
-    canvas.drawOval(
-      topRightGlow,
-      Paint()
-        ..shader = const RadialGradient(
-          colors: [Color(0x2886B0E6), Color(0x0086B0E6)],
-        ).createShader(topRightGlow),
-    );
-    final bottomLeftGlow = Rect.fromCircle(
-      center: Offset(size.width * 0.12, size.height * 1.05),
-      radius: size.width * 0.45,
-    );
-    canvas.drawOval(
-      bottomLeftGlow,
-      Paint()
-        ..shader = const RadialGradient(
-          colors: [Color(0x1AD6C8AE), Color(0x00D6C8AE)],
-        ).createShader(bottomLeftGlow),
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _AtelierGlowPainter oldDelegate) => false;
 }
 
 /// True elliptical contact shadow that scales a smooth radial gradient across

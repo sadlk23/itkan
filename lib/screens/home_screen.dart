@@ -827,48 +827,57 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             ],
           ),
         ),
-        bottomNavigationBar: DecoratedBox(
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            border: Border(top: BorderSide(color: FridgeTheme.line)),
-            boxShadow: [
-              BoxShadow(
-                color: Color(0x0D182230),
-                blurRadius: 16,
-                offset: Offset(0, -3),
+        bottomNavigationBar: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(28),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x16191F28),
+                    blurRadius: 20,
+                    offset: Offset(0, 6),
+                  ),
+                ],
               ),
-            ],
-          ),
-          child: NavigationBar(
-            height: 68,
-            backgroundColor: Colors.white,
-            indicatorColor: FridgeTheme.sageSoft,
-            selectedIndex: tab,
-            onDestinationSelected: (i) {
-              setState(() => tab = i);
-            },
-            destinations: const [
-              NavigationDestination(
-                icon: Icon(Icons.kitchen_outlined),
-                selectedIcon: Icon(Icons.kitchen),
-                label: '냉장고',
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(28),
+                child: NavigationBar(
+                  height: 64,
+                  backgroundColor: Colors.white,
+                  indicatorColor: FridgeTheme.sageSoft,
+                  selectedIndex: tab,
+                  onDestinationSelected: (i) {
+                    setState(() => tab = i);
+                  },
+                  destinations: const [
+                    NavigationDestination(
+                      icon: Icon(Icons.kitchen_outlined),
+                      selectedIcon: Icon(Icons.kitchen),
+                      label: '냉장고',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.auto_awesome_outlined),
+                      selectedIcon: Icon(Icons.auto_awesome),
+                      label: 'AI 요리',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.shopping_basket_outlined),
+                      selectedIcon: Icon(Icons.shopping_basket),
+                      label: '장보기',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.tune_outlined),
+                      selectedIcon: Icon(Icons.tune),
+                      label: '설정',
+                    ),
+                  ],
+                ),
               ),
-              NavigationDestination(
-                icon: Icon(Icons.auto_awesome_outlined),
-                selectedIcon: Icon(Icons.auto_awesome),
-                label: 'AI 요리',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.shopping_basket_outlined),
-                selectedIcon: Icon(Icons.shopping_basket),
-                label: '장보기',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.tune_outlined),
-                selectedIcon: Icon(Icons.tune),
-                label: '설정',
-              ),
-            ],
+            ),
           ),
         ),
       );
@@ -890,7 +899,7 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         recommendationEpoch++;
       });
     },
-    onOpen: detail,
+    onOpen: quickActionSheet,
     onAdd: add,
     onAddToShopping: (name) async {
       final basket = ShoppingStore(inventory: store);
@@ -909,6 +918,317 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     await Navigator.push(
       context,
       MaterialPageRoute<void>(builder: (_) => IntakeScreen(store: store)),
+    );
+  }
+
+  Future<void> quickActionSheet(InventoryBatch batch) async {
+    final isMeasured = batch.quantityMode == QuantityMode.measured;
+    final double step = (batch.unit == 'g' || batch.unit == 'ml')
+        ? (batch.quantity >= 100 ? 50 : 10)
+        : 1;
+    var nextQty = batch.quantity;
+    var saving = false;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (sheetContext, setSheetState) {
+          final days = batch.daysRemaining();
+          final changed = isMeasured && (nextQty - batch.quantity).abs() > 1e-9;
+
+          Future<void> finishAll(bool discard) async {
+            if (saving) return;
+            setSheetState(() => saving = true);
+            final mode = store.isDemo;
+            try {
+              if (isMeasured && batch.quantity > 0) {
+                await store.consume(
+                  batch.id,
+                  batch.quantity,
+                  discard: discard,
+                  expectedRevision: batch.revision,
+                  requestId:
+                      'quick_${batch.id}_${batch.revision}_${discard ? 'discard' : 'eat'}',
+                );
+              } else {
+                await store.update(
+                  batch.copyWith(stockLevel: StockLevel.none),
+                  expectedDemo: mode,
+                );
+              }
+              if (sheetContext.mounted) Navigator.pop(sheetContext);
+              if (mounted) {
+                informUndo(
+                  context,
+                  store,
+                  discard
+                      ? '${batch.name} 버렸어요로 기록했어요.'
+                      : '${batch.name} 다 먹었어요로 기록했어요.',
+                );
+              }
+            } catch (e) {
+              if (sheetContext.mounted) setSheetState(() => saving = false);
+              if (mounted) inform(context, '반영하지 못했어요: $e');
+            }
+          }
+
+          Future<void> saveQuantity() async {
+            if (saving || !changed) return;
+            setSheetState(() => saving = true);
+            final mode = store.isDemo;
+            try {
+              if (nextQty <= 0) {
+                await store.consume(
+                  batch.id,
+                  batch.quantity,
+                  discard: false,
+                  expectedRevision: batch.revision,
+                  requestId: 'quick_zero_${batch.id}_${batch.revision}',
+                );
+              } else if (nextQty < batch.quantity) {
+                final used = batch.quantity - nextQty;
+                await store.consume(
+                  batch.id,
+                  used,
+                  discard: false,
+                  expectedRevision: batch.revision,
+                  requestId: 'quick_dec_${batch.id}_${batch.revision}_$used',
+                );
+              } else {
+                await store.update(
+                  batch.copyWith(quantity: nextQty),
+                  expectedDemo: mode,
+                );
+              }
+              if (sheetContext.mounted) Navigator.pop(sheetContext);
+              if (mounted) {
+                informUndo(
+                  context,
+                  store,
+                  '${batch.name} 수량을 ${formatQuantity(nextQty)}${batch.unit}로 저장했어요.',
+                );
+              }
+            } catch (e) {
+              if (sheetContext.mounted) setSheetState(() => saving = false);
+              if (mounted) inform(context, '저장하지 못했어요: $e');
+            }
+          }
+
+          return SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        width: 48,
+                        height: 48,
+                        padding: const EdgeInsets.all(6),
+                        decoration: BoxDecoration(
+                          color: FridgeTheme.cream,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: FoodIllustration(
+                          name: batch.name,
+                          category: batch.category,
+                          artKey: batch.artKey,
+                          photoFile: batch.photoFile,
+                          size: 36,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              batch.name,
+                              style: Theme.of(sheetContext).textTheme.titleLarge,
+                            ),
+                            const SizedBox(height: 4),
+                            Wrap(
+                              spacing: 6,
+                              runSpacing: 4,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                Text(
+                                  batch.storageType.label,
+                                  style: const TextStyle(
+                                    fontSize: 12.5,
+                                    color: FridgeTheme.muted,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                FreshnessPill(
+                                  label: batch.expiryLabel(),
+                                  daysRemaining: days,
+                                  compact: true,
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (isMeasured) ...[
+                    const SizedBox(height: 16),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 10,
+                      ),
+                      decoration: BoxDecoration(
+                        color: FridgeTheme.cream,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Row(
+                        children: [
+                          const Text(
+                            '남은 양',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: FridgeTheme.muted,
+                            ),
+                          ),
+                          const Spacer(),
+                          IconButton(
+                            key: const Key('quick-qty-minus'),
+                            tooltip: '수량 줄이기',
+                            onPressed: saving || nextQty <= 0
+                                ? null
+                                : () => setSheetState(
+                                    () => nextQty =
+                                        (nextQty - step).clamp(0, 999999),
+                                  ),
+                            style: IconButton.styleFrom(
+                              backgroundColor: Colors.white,
+                              foregroundColor: FridgeTheme.ink,
+                              minimumSize: const Size(40, 40),
+                            ),
+                            icon: const Icon(Icons.remove_rounded, size: 18),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            child: Text(
+                              '${formatQuantity(nextQty)}${batch.unit}',
+                              style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w800,
+                                color: FridgeTheme.ink,
+                                fontFeatures: [FontFeature.tabularFigures()],
+                              ),
+                            ),
+                          ),
+                          IconButton(
+                            key: const Key('quick-qty-plus'),
+                            tooltip: '수량 늘리기',
+                            onPressed: saving
+                                ? null
+                                : () => setSheetState(
+                                    () => nextQty = nextQty + step,
+                                  ),
+                            style: IconButton.styleFrom(
+                              backgroundColor: Colors.white,
+                              foregroundColor: FridgeTheme.ink,
+                              minimumSize: const Size(40, 40),
+                            ),
+                            icon: const Icon(Icons.add_rounded, size: 18),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (changed) ...[
+                      const SizedBox(height: 10),
+                      FilledButton(
+                        key: const Key('quick-qty-save'),
+                        onPressed: saving ? null : saveQuantity,
+                        child: const Text('변경한 수량 저장'),
+                      ),
+                    ],
+                  ],
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: FilledButton.icon(
+                          key: const Key('quick-eat-all'),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: FridgeTheme.sageSoft,
+                            foregroundColor: FridgeTheme.sage,
+                          ),
+                          onPressed: saving ? null : () => finishAll(false),
+                          icon: const Icon(Icons.check_rounded, size: 18),
+                          label: const Text('다 먹었어요'),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: FilledButton.icon(
+                          key: const Key('quick-discard-all'),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: FridgeTheme.terracottaSoft,
+                            foregroundColor: FridgeTheme.terracotta,
+                          ),
+                          onPressed: saving ? null : () => finishAll(true),
+                          icon: const Icon(Icons.delete_outline_rounded, size: 18),
+                          label: const Text('버렸어요'),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton(
+                          key: const Key('quick-open-detail'),
+                          onPressed: saving
+                              ? null
+                              : () {
+                                  Navigator.pop(sheetContext);
+                                  detail(batch);
+                                },
+                          child: const Text('자세히 보기'),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: FilledButton(
+                          onPressed: saving
+                              ? null
+                              : () {
+                                  Navigator.pop(sheetContext);
+                                  setState(() {
+                                    selectedBatchIds
+                                      ..clear()
+                                      ..add(batch.id);
+                                    useSelectedIngredients = true;
+                                    selectingIngredients = false;
+                                    recommendationEpoch++;
+                                    preferences = '${batch.name}를 활용한 요리';
+                                    preferenceVersion++;
+                                    tab = 1;
+                                    recipes = [];
+                                  });
+                                },
+                          child: const Text('이 재료로 요리 찾기'),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
     );
   }
 
@@ -959,15 +1279,7 @@ class HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         Container(
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: FridgeTheme.line),
-            boxShadow: const [
-              BoxShadow(
-                color: FridgeTheme.shadow,
-                blurRadius: 12,
-                offset: Offset(0, 4),
-              ),
-            ],
+            borderRadius: BorderRadius.circular(20),
           ),
           child: Material(
             type: MaterialType.transparency,

@@ -30,6 +30,9 @@ void main() {
     expect(find.text('두부'), findsWidgets);
     await tester.tap(find.text('두부').first);
     await tester.pumpAndSettle();
+    expect(find.text('다 먹었어요'), findsOneWidget);
+    await tester.tap(find.text('자세히 보기'));
+    await tester.pumpAndSettle();
     expect(find.text('사용한 만큼 기록하기'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());

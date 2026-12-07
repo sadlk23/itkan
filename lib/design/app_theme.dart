@@ -69,14 +69,13 @@ abstract final class FridgeTheme {
         elevation: 0,
         margin: const EdgeInsets.symmetric(vertical: 6),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(22),
-          side: const BorderSide(color: Color(0xFFDDE2E6)),
+          borderRadius: BorderRadius.circular(20),
         ),
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: surfaceElevated,
+        backgroundColor: const Color(0xFFECEEF1),
         selectedColor: sageSoft,
-        side: const BorderSide(color: Color(0xFFD3DAE0)),
+        side: BorderSide.none,
         labelStyle: const TextStyle(
           fontFamily: fontFamily,
           fontSize: 12.5,
@@ -189,23 +188,23 @@ abstract final class FridgeTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: surfaceElevated,
+        fillColor: const Color(0xFFF2F4F6),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
           vertical: 14,
         ),
         hintStyle: const TextStyle(color: muted, fontSize: 13.5),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: Color(0xFFD2D8DE)),
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide.none,
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: Color(0xFFD2D8DE)),
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide.none,
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: sage, width: 1.8),
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: sage, width: 1.6),
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(

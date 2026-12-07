@@ -427,6 +427,59 @@ class _IntakeScreenState extends State<IntakeScreen> {
     }
   }
 
+  static const _quickStaples = [
+    (name: '계란', qty: 10.0, unit: '개', storage: StorageType.fridge, category: '달걀·유제품', days: 14),
+    (name: '우유', qty: 1000.0, unit: 'ml', storage: StorageType.fridge, category: '달걀·유제품', days: 7),
+    (name: '두부', qty: 300.0, unit: 'g', storage: StorageType.fridge, category: '두부·콩', days: 5),
+    (name: '대파', qty: 1.0, unit: '단', storage: StorageType.fridge, category: '채소', days: 7),
+    (name: '양파', qty: 3.0, unit: '개', storage: StorageType.pantry, category: '채소', days: 14),
+    (name: '돼지고기', qty: 300.0, unit: 'g', storage: StorageType.fridge, category: '육류', days: 3),
+    (name: '김치', qty: 500.0, unit: 'g', storage: StorageType.fridge, category: '반찬', days: 21),
+    (name: '애호박', qty: 1.0, unit: '개', storage: StorageType.fridge, category: '채소', days: 7),
+  ];
+
+  Future<void> _quickAddStaple(
+    ({
+      String name,
+      double qty,
+      String unit,
+      StorageType storage,
+      String category,
+      int days,
+    }) item,
+  ) async {
+    if (busy) return;
+    final mode = widget.store.isDemo;
+    setState(() {
+      busy = true;
+      error = '';
+    });
+    try {
+      final now = DateTime.now();
+      await widget.store.add(
+        InventoryBatch(
+          id: 'quick_${now.microsecondsSinceEpoch}',
+          name: item.name,
+          quantity: item.qty,
+          unit: item.unit,
+          storageType: item.storage,
+          category: item.category,
+          expiryDate: DateTime(now.year, now.month, now.day + item.days),
+          expiryStatus: ExpiryStatus.estimated,
+          expirySource: 'quick_add',
+        ),
+        expectedDemo: mode,
+      );
+      if (mounted) {
+        informUndo(context, widget.store, '${item.name} 바로 담았어요.');
+      }
+    } catch (_) {
+      if (mounted) setState(() => error = '재료를 저장하지 못했어요. 다시 시도해주세요.');
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('재료 채우기')),
@@ -454,20 +507,19 @@ class _IntakeScreenState extends State<IntakeScreen> {
           const Padding(
             padding: EdgeInsets.only(bottom: 6),
             child: Text(
-              'AI 스마트 스캔',
+              '사진으로 한 번에 추가',
               style: TextStyle(
-                fontSize: 11.5,
+                fontSize: 12,
                 fontWeight: FontWeight.w700,
-                letterSpacing: 0.4,
                 color: FridgeTheme.sage,
               ),
             ),
           ),
           AtelierHeroCard(
-            radius: 22,
+            radius: 20,
             enabled: !busy,
             onTap: () => scanVision(ImageSource.gallery),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
             child: Row(
               children: [
                 Container(
@@ -476,7 +528,6 @@ class _IntakeScreenState extends State<IntakeScreen> {
                   decoration: BoxDecoration(
                     color: const Color(0x24FFFFFF),
                     borderRadius: BorderRadius.circular(13),
-                    border: Border.all(color: const Color(0x36FFFFFF)),
                   ),
                   child: const Icon(
                     Icons.auto_awesome,
@@ -489,31 +540,11 @@ class _IntakeScreenState extends State<IntakeScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 7,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: const Color(0x2E86B0E6),
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: const Text(
-                          'VISION AI',
-                          style: TextStyle(
-                            fontSize: 9.5,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 0.8,
-                            color: Color(0xFFE6EFFA),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 6),
                       const Text(
                         '식재료·냉장고 사진 AI 스캔 (갤러리)',
                         style: TextStyle(
-                          fontSize: 14,
-                          letterSpacing: -0.45,
+                          fontSize: 14.5,
+                          letterSpacing: -0.3,
                           fontWeight: FontWeight.w700,
                           color: Colors.white,
                           height: 1.32,
@@ -527,7 +558,7 @@ class _IntakeScreenState extends State<IntakeScreen> {
                         style: const TextStyle(
                           fontSize: 12.5,
                           height: 1.4,
-                          color: Color(0xDCE9EDF3),
+                          color: Color(0xE0FFFFFF),
                         ),
                       ),
                     ],
@@ -551,7 +582,35 @@ class _IntakeScreenState extends State<IntakeScreen> {
                 : 'AI 연결 시 촬영한 사진으로 품목 초안을 만들어요',
             () => scanVision(ImageSource.camera),
             highlight: true,
-            tag: 'CAMERA AI',
+          ),
+          const Padding(
+            padding: EdgeInsets.only(top: 16, bottom: 8),
+            child: Text(
+              '자주 쓰는 재료 원탭 담기',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: FridgeTheme.muted,
+              ),
+            ),
+          ),
+          Wrap(
+            key: const Key('intake-quick-staples'),
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final item in _quickStaples)
+                ActionChip(
+                  avatar: const Icon(
+                    Icons.add_rounded,
+                    size: 16,
+                    color: FridgeTheme.sage,
+                  ),
+                  backgroundColor: Colors.white,
+                  label: Text(item.name),
+                  onPressed: busy ? null : () => _quickAddStaple(item),
+                ),
+            ],
           ),
           const Padding(
             padding: EdgeInsets.only(top: 14, bottom: 6),
